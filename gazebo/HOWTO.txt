@@ -4,8 +4,7 @@ cd /home/ydt/dev/GitHub/YDT_2027/gazebo
 python3 run_sim_with_balls.py
 
 # run ardupilot SITL with gazebo plugin
-sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON --console \
-  --custom-location=32.143270,34.914392,0,0
+sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON --console --custom-location=32.143270,34.914392,0,0
 
 # in a third terminal, take off and fly to the specified GPS coordinates
 python3 ../src/fly_to_gps_coordinates.py
