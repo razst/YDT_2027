@@ -1,3 +1,4 @@
+import os
 import random
 import shutil
 import subprocess
@@ -9,25 +10,27 @@ from gz.msgs.entity_factory_pb2 import EntityFactory
 from gz.transport import Node
 
 
-WORLD_NAME = "iris_runway"
+WORLD_NAME = "triangular_field_world"
 CREATE_SERVICE = f"/world/{WORLD_NAME}/create"
-WORLD_SDF = Path(__file__).with_name("ydt_2027_iris.sdf")
+WORLD_SDF = Path(__file__).with_name("ydt_2027_iris_new.sdf")
 
-MIN_BALLS = 10
-MAX_BALLS = 30
+MIN_BALLS = 80
+MAX_BALLS = 100
 SPAWN_INTERVAL_SECONDS = 0
 BALL_RADIUS = 0.035
 BALL_MASS_KG = 0.10
 BALL_INERTIA_KG_M2 = 4.9e-5
 MIN_SPACING = 0.4
-FIELD_MIN = -8.0
-FIELD_MAX = 8.0
-FIELD_THIRD_WIDTH = (FIELD_MAX - FIELD_MIN) / 3
-BALL_AREA_X_MIN = FIELD_MIN
-BALL_AREA_X_MAX = BALL_AREA_X_MIN + FIELD_THIRD_WIDTH
-BALL_AREA_Y_MIN = FIELD_MIN
-BALL_AREA_Y_MAX = FIELD_MAX
-INITIAL_POSITIONS = [(-7.25, -6.0), (-7.25, 0.0), (-7.25, 6.0)]
+LEFT_TRIANGLE_VERTICES = ((0.0, 0.0), (90.0, 0.0), (90.0, 58.991))
+TRIANGLE_EDGE_MARGIN_METERS = 1.0
+EXISTING_BALL_POSITIONS = [
+    (25.0, 8.0),
+    (34.0, 12.0),
+    (42.0, 7.0),
+    (52.0, 16.0),
+    (60.0, 10.0),
+    (48.0, 22.0),
+]
 BALL_COLORS = {
     "red": (0.95, 0.15, 0.15),
     "blue": (0.15, 0.25, 0.95),
@@ -36,25 +39,50 @@ BALL_COLORS = {
 
 
 def random_positions(count: int) -> list[tuple[float, float]]:
-    positions = INITIAL_POSITIONS.copy()
+    positions = EXISTING_BALL_POSITIONS.copy()
+    generated_positions: list[tuple[float, float]] = []
 
     for _ in range(count):
         for _ in range(10_000):
+            first, second, third = LEFT_TRIANGLE_VERTICES
+            weight_a = random.random()
+            weight_b = random.random()
+            if weight_a + weight_b > 1:
+                weight_a = 1 - weight_a
+                weight_b = 1 - weight_b
             position = (
-                random.uniform(BALL_AREA_X_MIN, BALL_AREA_X_MAX),
-                random.uniform(BALL_AREA_Y_MIN, BALL_AREA_Y_MAX),
+                first[0]
+                + weight_a * (second[0] - first[0])
+                + weight_b * (third[0] - first[0]),
+                first[1]
+                + weight_a * (second[1] - first[1])
+                + weight_b * (third[1] - first[1]),
             )
-            if all(
+            inside_with_margin = all(
+                (end[0] - start[0]) * (position[1] - start[1])
+                - (end[1] - start[1]) * (position[0] - start[0])
+                >= TRIANGLE_EDGE_MARGIN_METERS
+                * ((end[0] - start[0]) ** 2 + (end[1] - start[1]) ** 2) ** 0.5
+                for start, end in zip(
+                    LEFT_TRIANGLE_VERTICES,
+                    LEFT_TRIANGLE_VERTICES[1:] + LEFT_TRIANGLE_VERTICES[:1],
+                )
+            )
+            if inside_with_margin and all(
                 (position[0] - other[0]) ** 2 + (position[1] - other[1]) ** 2
                 >= MIN_SPACING**2
                 for other in positions
             ):
                 positions.append(position)
+                generated_positions.append(position)
                 break
         else:
-            raise RuntimeError("Could not find enough non-overlapping ball positions")
+            raise RuntimeError(
+                "Could not find enough non-overlapping positions inside the "
+                "triangular field"
+            )
 
-    return positions[len(INITIAL_POSITIONS) :]
+    return generated_positions
 
 
 def ball_sdf(
@@ -111,7 +139,7 @@ def spawn_balls(node: Node) -> None:
     ball_colors = [random.choice(colors) for _ in range(count)]
     ball_colors[0] = ("red", BALL_COLORS["red"])
     run_id = f"{random.getrandbits(32):08x}"
-    print(f"Spawning {count} balls at random positions.", flush=True)
+    print(f"Spawning {count} balls inside the left green triangle.", flush=True)
 
     for index, (position, (color_name, color)) in enumerate(
         zip(positions, ball_colors), start=1
@@ -156,9 +184,29 @@ def main() -> None:
                 raise RuntimeError("Could not find the Gazebo `gz` command")
 
             print(f"Starting Gazebo with {WORLD_SDF}", flush=True)
+            resource_path = Path(__file__).with_name("models")
+            environment: dict[str, str] = {}
+            for key, value in os.environ.items():
+                if key.startswith("SNAP"):
+                    continue
+                path_entries = value.split(os.pathsep)
+                if any("/snap/" in entry for entry in path_entries):
+                    value = os.pathsep.join(
+                        entry for entry in path_entries if "/snap/" not in entry
+                    )
+                    if not value:
+                        continue
+                environment[key] = value
+            existing_resource_path = environment.get("GZ_SIM_RESOURCE_PATH")
+            environment["GZ_SIM_RESOURCE_PATH"] = os.pathsep.join(
+                path
+                for path in (str(resource_path), existing_resource_path)
+                if path
+            )
             process = subprocess.Popen(
                 [gz, "sim", "-v4", "-r", str(WORLD_SDF)],
                 cwd=WORLD_SDF.parent,
+                env=environment,
             )
 
         wait_for_world(node, process)

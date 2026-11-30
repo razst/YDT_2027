@@ -1,0 +1,8 @@
+mtllib field_terrain.mtl
+o triangular_field
+usemtl grass
+v 0.000 0.000 0.000
+v 164.000 0.000 0.000
+v 111.235 72.909 0.000
+vn 0.000 0.000 1.000
+f 1//1 2//1 3//1
