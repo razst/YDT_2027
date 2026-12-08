@@ -1,7 +1,6 @@
 *.log
 *.pyc
 droneV2.log
-droneV2.log
 gazebo/eeprom.bin
 gazebo/mav.parm
 gazebo/mav.tlog
@@ -32,3 +31,5 @@ src/mavLink_handler.py
 src/__pycache__/mavLink_handler.cpython-312.pyc
 src/__pycache__/mavLink_handler.cpython-312.pyc
 src/__pycache__/camera_handler.cpython-312.pyc
+droneV2.log
+src/__pycache__/constants.cpython-312.pyc
