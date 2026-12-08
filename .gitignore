@@ -1,4 +1,5 @@
 *.log
+*.pyc
 droneV2.log
 droneV2.log
 gazebo/eeprom.bin
@@ -30,3 +31,4 @@ terrain/S36E149.DAT
 src/mavLink_handler.py
 src/__pycache__/mavLink_handler.cpython-312.pyc
 src/__pycache__/mavLink_handler.cpython-312.pyc
+src/__pycache__/camera_handler.cpython-312.pyc

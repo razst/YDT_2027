@@ -1389,3 +1389,236 @@
 2026-11-18 14:46:02,936 - DEBUG - send_text - Current height is 3.81 meters
 2026-11-18 14:46:03,190 - DEBUG - send_text - Current height is 3.95 meters
 2026-11-18 14:46:03,191 - DEBUG - send_text - Takeoff altitude reached: 3.95m
+2026-12-08 13:54:30,168 - INFO - <module> - Starting autonumi script 2026...
+2026-12-08 13:54:31,960 - INFO - _connect - Heartbeat from system (system 1 component 0)
+2026-12-08 13:54:35,794 - DEBUG - check_until_guided - mode=0
+2026-12-08 13:54:39,348 - DEBUG - check_until_guided - mode=0
+2026-12-08 13:54:43,187 - DEBUG - check_until_guided - mode=0
+2026-12-08 13:54:46,798 - DEBUG - check_until_guided - mode=0
+2026-12-08 13:54:50,174 - DEBUG - check_until_guided - mode=0
+2026-12-08 13:54:53,816 - DEBUG - check_until_guided - mode=0
+2026-12-08 13:54:57,772 - DEBUG - check_until_guided - mode=0
+2026-12-08 13:55:53,149 - INFO - <module> - Starting autonumi script 2026...
+2026-12-08 13:55:54,303 - INFO - _connect - Heartbeat from system (system 1 component 0)
+2026-12-08 13:55:57,916 - DEBUG - check_until_guided - mode=0
+2026-12-08 13:56:01,659 - DEBUG - check_until_guided - mode=0
+2026-12-08 13:56:05,421 - DEBUG - check_until_guided - mode=0
+2026-12-08 13:56:09,642 - DEBUG - check_until_guided - mode=0
+2026-12-08 13:56:13,539 - DEBUG - check_until_guided - mode=0
+2026-12-08 13:56:17,492 - DEBUG - check_until_guided - mode=0
+2026-12-08 13:56:21,102 - DEBUG - check_until_guided - mode=0
+2026-12-08 13:56:24,689 - DEBUG - check_until_guided - mode=0
+2026-12-08 13:56:28,497 - DEBUG - check_until_guided - mode=0
+2026-12-08 13:56:32,306 - DEBUG - check_until_guided - mode=0
+2026-12-08 13:56:35,892 - DEBUG - check_until_guided - mode=0
+2026-12-08 13:56:38,409 - DEBUG - check_until_guided - mode=4
+2026-12-08 13:58:02,347 - INFO - <module> - Starting autonumi script 2026...
+2026-12-08 13:58:04,471 - INFO - _connect - Heartbeat from system (system 1 component 0)
+2026-12-08 13:58:04,471 - INFO - <module> - Connected to FC, about to ARM...
+2026-12-08 13:58:08,215 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:58:11,994 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:58:15,754 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:58:19,614 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:58:23,453 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:58:27,063 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:58:31,039 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:58:34,622 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:58:38,351 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:58:42,197 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:58:45,717 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:58:49,331 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:58:52,885 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:58:56,535 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:59:00,437 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:59:03,957 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:59:07,360 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:59:10,833 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:59:14,854 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:59:18,328 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:59:21,857 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:59:25,610 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:59:28,891 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:59:32,587 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:59:36,254 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:59:39,817 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:59:43,482 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:59:47,256 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:59:50,979 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:59:54,536 - DEBUG - check_until_guided - mode=9
+2026-12-08 13:59:58,282 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:00:01,898 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:00:05,433 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:00:08,960 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:00:12,655 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:00:16,211 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:00:19,810 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:00:23,560 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:00:27,226 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:00:30,879 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:00:34,289 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:00:37,956 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:00:41,539 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:00:45,156 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:00:48,816 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:00:52,323 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:00:55,588 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:00:59,142 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:01:02,690 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:01:06,621 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:01:10,021 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:01:13,522 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:01:17,150 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:01:20,568 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:01:24,131 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:01:27,855 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:01:31,419 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:01:35,008 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:01:38,849 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:01:42,502 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:01:45,856 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:01:49,446 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:01:53,390 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:01:56,995 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:02:00,303 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:02:03,976 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:02:07,307 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:02:10,730 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:02:14,292 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:02:17,790 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:02:21,297 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:02:24,751 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:02:28,229 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:02:32,122 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:02:35,737 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:02:39,341 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:02:43,219 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:02:47,041 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:02:48,120 - DEBUG - check_until_guided - mode=4
+2026-12-08 14:02:48,143 - DEBUG - send_text - ARMED !!!!
+2026-12-08 14:02:48,155 - DEBUG - send_text - Taking off...
+2026-12-08 14:02:48,403 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:02:49,417 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:02:50,373 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:02:51,464 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:02:52,359 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:02:53,490 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:02:54,365 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:02:55,594 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:02:56,624 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:02:57,702 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:02:58,897 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:03:00,170 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:03:01,323 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:03:02,126 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:03:02,835 - DEBUG - send_text - Current height is 0.05 meters
+2026-12-08 14:03:03,444 - DEBUG - send_text - Current height is 0.16 meters
+2026-12-08 14:03:04,167 - DEBUG - send_text - Current height is 0.33 meters
+2026-12-08 14:03:05,065 - DEBUG - send_text - Current height is 0.56 meters
+2026-12-08 14:03:05,952 - DEBUG - send_text - Current height is 0.86 meters
+2026-12-08 14:03:06,718 - DEBUG - send_text - Current height is 1.22 meters
+2026-12-08 14:03:07,331 - DEBUG - send_text - Current height is 1.63 meters
+2026-12-08 14:03:08,245 - DEBUG - send_text - Current height is 2.03 meters
+2026-12-08 14:03:08,907 - DEBUG - send_text - Current height is 2.37 meters
+2026-12-08 14:03:09,630 - DEBUG - send_text - Current height is 2.64 meters
+2026-12-08 14:03:10,516 - DEBUG - send_text - Current height is 2.84 meters
+2026-12-08 14:03:11,451 - DEBUG - send_text - Current height is 2.98 meters
+2026-12-08 14:03:11,451 - DEBUG - send_text - Takeoff altitude reached: 2.98m
+2026-12-08 14:03:11,451 - INFO - <module> - Takeoff completed.
+2026-12-08 14:03:14,231 - DEBUG - send_text - Landing...
+2026-12-08 14:03:14,612 - DEBUG - send_text - Current height is 3.03 meters
+2026-12-08 14:03:15,453 - DEBUG - send_text - Current height is 3.0 meters
+2026-12-08 14:03:16,157 - DEBUG - send_text - Current height is 2.93 meters
+2026-12-08 14:03:16,982 - DEBUG - send_text - Current height is 2.82 meters
+2026-12-08 14:03:17,595 - DEBUG - send_text - Current height is 2.69 meters
+2026-12-08 14:03:18,184 - DEBUG - send_text - Current height is 2.57 meters
+2026-12-08 14:03:18,970 - DEBUG - send_text - Current height is 2.44 meters
+2026-12-08 14:03:19,845 - DEBUG - send_text - Current height is 2.31 meters
+2026-12-08 14:03:20,660 - DEBUG - send_text - Current height is 2.18 meters
+2026-12-08 14:03:21,398 - DEBUG - send_text - Current height is 2.06 meters
+2026-12-08 14:03:22,138 - DEBUG - send_text - Current height is 1.93 meters
+2026-12-08 14:03:22,888 - DEBUG - send_text - Current height is 1.81 meters
+2026-12-08 14:03:23,734 - DEBUG - send_text - Current height is 1.69 meters
+2026-12-08 14:03:24,584 - DEBUG - send_text - Current height is 1.56 meters
+2026-12-08 14:03:25,445 - DEBUG - send_text - Current height is 1.44 meters
+2026-12-08 14:03:26,189 - DEBUG - send_text - Current height is 1.32 meters
+2026-12-08 14:03:27,051 - DEBUG - send_text - Current height is 1.19 meters
+2026-12-08 14:03:27,829 - DEBUG - send_text - Current height is 1.07 meters
+2026-12-08 14:03:28,516 - DEBUG - send_text - Current height is 0.94 meters
+2026-12-08 14:03:29,273 - DEBUG - send_text - Current height is 0.82 meters
+2026-12-08 14:03:30,123 - DEBUG - send_text - Current height is 0.69 meters
+2026-12-08 14:03:30,820 - DEBUG - send_text - Current height is 0.57 meters
+2026-12-08 14:03:31,563 - DEBUG - send_text - Current height is 0.44 meters
+2026-12-08 14:03:32,227 - DEBUG - send_text - Current height is 0.32 meters
+2026-12-08 14:03:33,028 - DEBUG - send_text - Current height is 0.19 meters
+2026-12-08 14:03:33,814 - DEBUG - send_text - Current height is 0.07 meters
+2026-12-08 14:03:33,814 - DEBUG - send_text - Landing completed at 0.07m
+2026-12-08 14:03:45,714 - INFO - <module> - Starting autonumi script 2026...
+2026-12-08 14:03:48,703 - INFO - _connect - Heartbeat from system (system 1 component 0)
+2026-12-08 14:03:48,704 - INFO - <module> - Connected to FC, about to ARM...
+2026-12-08 14:03:52,213 - DEBUG - check_until_guided - mode=9
+2026-12-08 14:09:07,556 - INFO - <module> - Starting autonumi script 2026...
+2026-12-08 14:09:11,653 - INFO - _connect - Heartbeat from system (system 1 component 0)
+2026-12-08 14:09:11,654 - INFO - <module> - Connected to FC, about to ARM...
+2026-12-08 14:09:16,108 - DEBUG - wait_until_guided - mode=LAND
+2026-12-08 14:09:19,822 - DEBUG - wait_until_guided - mode=LAND
+2026-12-08 14:09:23,857 - DEBUG - wait_until_guided - mode=LAND
+2026-12-08 14:09:27,737 - DEBUG - wait_until_guided - mode=LAND
+2026-12-08 14:09:30,739 - DEBUG - wait_until_guided - mode=GUIDED
+2026-12-08 14:09:30,746 - DEBUG - send_text - ARMED !!!!
+2026-12-08 14:09:30,756 - DEBUG - send_text - Taking off...
+2026-12-08 14:09:31,356 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:09:32,290 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:09:33,092 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:09:34,004 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:09:34,924 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:09:35,864 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:09:36,883 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:09:38,000 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:09:39,061 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:09:40,077 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:09:41,047 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:09:41,954 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:09:42,913 - DEBUG - send_text - Current height is 0.0 meters
+2026-12-08 14:09:43,789 - DEBUG - send_text - Current height is 0.02 meters
+2026-12-08 14:09:44,556 - DEBUG - send_text - Current height is 0.09 meters
+2026-12-08 14:09:45,329 - DEBUG - send_text - Current height is 0.22 meters
+2026-12-08 14:09:46,117 - DEBUG - send_text - Current height is 0.41 meters
+2026-12-08 14:09:46,893 - DEBUG - send_text - Current height is 0.66 meters
+2026-12-08 14:09:47,681 - DEBUG - send_text - Current height is 0.98 meters
+2026-12-08 14:09:48,397 - DEBUG - send_text - Current height is 1.36 meters
+2026-12-08 14:09:49,004 - DEBUG - send_text - Current height is 1.78 meters
+2026-12-08 14:09:49,803 - DEBUG - send_text - Current height is 2.16 meters
+2026-12-08 14:09:50,614 - DEBUG - send_text - Current height is 2.48 meters
+2026-12-08 14:09:51,412 - DEBUG - send_text - Current height is 2.72 meters
+2026-12-08 14:09:52,116 - DEBUG - send_text - Current height is 2.9 meters
+2026-12-08 14:09:52,894 - DEBUG - send_text - Current height is 3.01 meters
+2026-12-08 14:09:52,894 - DEBUG - send_text - Takeoff altitude reached: 3.01m
+2026-12-08 14:09:52,895 - INFO - <module> - Takeoff completed.
+2026-12-08 14:09:55,654 - DEBUG - send_text - Landing...
+2026-12-08 14:09:55,777 - DEBUG - send_text - Current height is 3.02 meters
+2026-12-08 14:09:56,688 - DEBUG - send_text - Current height is 3.0 meters
+2026-12-08 14:09:57,412 - DEBUG - send_text - Current height is 2.94 meters
+2026-12-08 14:09:58,219 - DEBUG - send_text - Current height is 2.84 meters
+2026-12-08 14:09:59,182 - DEBUG - send_text - Current height is 2.72 meters
+2026-12-08 14:09:59,867 - DEBUG - send_text - Current height is 2.59 meters
+2026-12-08 14:10:00,609 - DEBUG - send_text - Current height is 2.46 meters
+2026-12-08 14:10:01,323 - DEBUG - send_text - Current height is 2.33 meters
+2026-12-08 14:10:02,047 - DEBUG - send_text - Current height is 2.2 meters
+2026-12-08 14:10:03,038 - DEBUG - send_text - Current height is 2.07 meters
+2026-12-08 14:10:03,961 - DEBUG - send_text - Current height is 1.95 meters
+2026-12-08 14:10:04,669 - DEBUG - send_text - Current height is 1.82 meters
+2026-12-08 14:10:05,469 - DEBUG - send_text - Current height is 1.7 meters
+2026-12-08 14:10:06,238 - DEBUG - send_text - Current height is 1.58 meters
+2026-12-08 14:10:06,962 - DEBUG - send_text - Current height is 1.45 meters
+2026-12-08 14:10:07,762 - DEBUG - send_text - Current height is 1.33 meters
+2026-12-08 14:10:08,535 - DEBUG - send_text - Current height is 1.21 meters
+2026-12-08 14:10:09,393 - DEBUG - send_text - Current height is 1.08 meters
+2026-12-08 14:10:10,241 - DEBUG - send_text - Current height is 0.96 meters
+2026-12-08 14:10:11,073 - DEBUG - send_text - Current height is 0.83 meters
+2026-12-08 14:10:11,619 - DEBUG - send_text - Current height is 0.71 meters
+2026-12-08 14:10:12,277 - DEBUG - send_text - Current height is 0.58 meters
+2026-12-08 14:10:12,919 - DEBUG - send_text - Current height is 0.46 meters
+2026-12-08 14:10:13,566 - DEBUG - send_text - Current height is 0.33 meters
+2026-12-08 14:10:14,286 - DEBUG - send_text - Current height is 0.21 meters
+2026-12-08 14:10:15,028 - DEBUG - send_text - Current height is 0.08 meters
+2026-12-08 14:10:15,029 - DEBUG - send_text - Landing completed at 0.08m

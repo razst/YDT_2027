@@ -39,12 +39,12 @@ class MavLinkHandler:
             raise NotGuidedException
         else:
             return True 
-    def check_until_guided(self):
+    def wait_until_guided(self):
         mode = self.get_curr_mode()
-        logger.debug(f"mode={mode}")
+        logger.debug(f"mode={mode.name}")
         while mode != FlightMode.GUIDED:
             mode = self.get_curr_mode()
-            logger.debug(f"mode={mode}")
+            logger.debug(f"mode={mode.name}")
     def _connect(self,connection_string,msg_frq):
         the_connection = mavutil.mavlink_connection(connection_string,source_system=1,baud=BAUD_RATE)
         the_connection.wait_heartbeat()
@@ -315,7 +315,7 @@ class MavLinkHandler:
         msg=self._get_message("HEARTBEAT")
         while msg.type ==6: # 6 is type GCS, we want to ignore these
             msg=self._get_message("HEARTBEAT")
-        return msg.custom_mode
+        return FlightMode(msg.custom_mode)
         
     def get_curr_height(self, timeout=None):
         # msg = self._connection.recv_match(type='GLOBAL_POSITION_INT', blocking=True)

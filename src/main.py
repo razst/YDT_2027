@@ -9,6 +9,7 @@ from record_video import *
 
 
 if __name__ == "__main__":
+
    logger.info("Starting autonumi script 2026...")
    # Connect the FC
    try:
@@ -17,9 +18,16 @@ if __name__ == "__main__":
       logger.error("Unable to connect to FC")
       logger.error(f"Error: {e}")
       quit()
-      
+   logger.info("Connected to FC, about to ARM...")
+
    # wait 4 GUIDED mode
-   mavLink.check_until_guided()
+   # mavLink.wait_until_guided()
+   mavLink.arm()  # Attempt to arm the drone
+   mavLink.takeoff(3,True,0.1)  # Attempt to take off to an altitude of 3 meters
+   logger.info("Takeoff completed.")
+   mavLink.send_ned_velocity(2, 0, 0, 200)  # Move downwards for 5 seconds
+   mavLink.land(True)  # Attempt to land the drone
+   #logger.info("Landing completed.")
    
 
 
