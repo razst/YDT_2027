@@ -1,8 +1,19 @@
+from enum import IntEnum
+
 from pymavlink import mavutil
 import math
 import time
 from constants import*
 from logger_handler import logger
+
+
+class FlightMode(IntEnum):
+    STABILIZE = 0
+    GUIDED = 4
+    LOITER = 5
+    RTL = 6
+    LAND = 9
+
 
 class NotGuidedException(Exception):
     def __init__(self, message="Drone not in GUIDED mode"):
@@ -23,14 +34,14 @@ class MavLinkHandler:
     def _check_guided_mode(self):
         mode = self.get_curr_mode()
         logger.debug(f"mode={mode}")
-        if mode!=4:
+        if mode != FlightMode.GUIDED:
             raise NotGuidedException
         else:
             return True 
     def check_until_guided(self):
         mode = self.get_curr_mode()
         logger.debug(f"mode={mode}")
-        while mode != 4:
+        while mode != FlightMode.GUIDED:
             mode = self.get_curr_mode()
             logger.debug(f"mode={mode}")
     def _connect(self,connection_string,msg_frq):
@@ -48,9 +59,12 @@ class MavLinkHandler:
     # wait for the next message of type. msg_type can be str or list of str. passing empty string will return the next message of any type
     # for list of message type in ardupilot: https://ardupilot.org/copter/docs/ArduCopter_MAVLink_Messages.html#requestable-messages
     # some common ones: ATTITUDE, RAW_IMU, HEARTBEAT, WIND, RC_CHANNELS
-    def _get_message(self, msg_type:str):
+    def _get_message(self, msg_type:str, timeout=None):
         if msg_type == "" or msg_type is None:
-            msg = self._connection.recv_match(blocking=True)
+            if timeout is None:
+                msg = self._connection.recv_match(blocking=True)
+            else:
+                msg = self._connection.recv_match(blocking=True, timeout=timeout)
             if msg is None:
                 logger.warning("Timeout waiting for any message")
                 return None
@@ -58,7 +72,10 @@ class MavLinkHandler:
             return msg
 
         # Get the first message of the type (blocking)
-        msg = self._connection.recv_match(type=msg_type, blocking=True)
+        if timeout is None:
+            msg = self._connection.recv_match(type=msg_type, blocking=True)
+        else:
+            msg = self._connection.recv_match(type=msg_type, blocking=True, timeout=timeout)
         if msg is None:
             logger.warning(f"Timeout waiting for message of type {msg_type}")
             return None
@@ -71,6 +88,108 @@ class MavLinkHandler:
             msg = next_msg
 
         return msg        
+
+
+    def takeoff(self, takeoff_alt_meters, wait_until_reached=False, tolerance=0.5, timeout=30):
+        """Command takeoff and optionally wait for the requested relative altitude."""
+        if wait_until_reached and (tolerance < 0 or timeout <= 0):
+            raise ValueError("tolerance must be non-negative and timeout must be positive")
+
+        deadline = time.monotonic() + timeout if wait_until_reached else None
+
+        # ******* TAKEOFF ******** 
+        self._connection.mav.command_long_send(self._connection.target_system, self._connection.target_component,
+                                                mavutil.mavlink.MAV_CMD_NAV_TAKEOFF, 0, 0, 0, 0, 0, 0, 0, takeoff_alt_meters)
+        if deadline is None:
+            msg = self._connection.recv_match(type='COMMAND_ACK', blocking=True)
+        else:
+            remaining = deadline - time.monotonic()
+            msg = None if remaining <= 0 else self._connection.recv_match(
+                type='COMMAND_ACK', blocking=True, timeout=remaining
+            )
+        if msg is None:
+            error_msg = "Timeout waiting for TAKEOFF ACK"
+            self.send_text(error_msg)
+            raise MavLinkCommandError(error_msg)
+
+        if msg.result != 0:
+            self.send_text("Unable to Take off")
+            if wait_until_reached:
+                raise MavLinkCommandError("Unable to Take off")
+        else:
+            self.send_text("Taking off...")
+
+        if not wait_until_reached:
+            return
+
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                error_msg = f"Timed out reaching takeoff altitude {takeoff_alt_meters}m"
+                self.send_text(error_msg)
+                raise MavLinkCommandError(error_msg)
+
+            current_height = self.get_curr_height(timeout=remaining)
+            if current_height is not None and abs(current_height - takeoff_alt_meters) <= tolerance:
+                self.send_text(f"Takeoff altitude reached: {current_height:.2f}m")
+                return True
+
+    def land(self, wait_until_reached=False, timeout=60):
+        # ******* Land ********
+        if wait_until_reached and timeout <= 0:
+            raise ValueError("timeout must be positive")
+
+        deadline = time.monotonic() + timeout if wait_until_reached else None
+        self._connection.mav.command_long_send(self._connection.target_system, self._connection.target_component,
+                                                mavutil.mavlink.MAV_CMD_NAV_LAND , 0, 0, 0, 0, 0, 0, 0, 0)
+        if deadline is None:
+            msg = self._connection.recv_match(type='COMMAND_ACK', blocking=True)
+        else:
+            remaining = deadline - time.monotonic()
+            msg = None if remaining <= 0 else self._connection.recv_match(
+                type='COMMAND_ACK', blocking=True, timeout=remaining
+            )
+        if msg is None:
+            error_msg = "Timeout waiting for LAND ACK"
+            self.send_text(error_msg)
+            raise MavLinkCommandError(error_msg)
+
+        if msg.result != 0:
+            self.send_text("Unable to land")
+            if wait_until_reached:
+                raise MavLinkCommandError("Unable to land")
+        else:
+            self.send_text("Landing...")
+
+        if not wait_until_reached:
+            return
+
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                error_msg = "Timed out waiting for landing"
+                self.send_text(error_msg)
+                raise MavLinkCommandError(error_msg)
+
+            current_height = self.get_curr_height(timeout=remaining)
+            if current_height is not None and current_height <= 0.1:
+                self.send_text(f"Landing completed at {current_height:.2f}m")
+                return True
+    
+    def lock_heading(self, heading_degrees):
+        self._connection.mav.command_long_send(
+            self._connection.target_system,
+            self._connection.target_component,
+            mavutil.mavlink.MAV_CMD_CONDITION_YAW,
+            0,
+            heading_degrees,  # target angle (0=North, 90=East, 180=South, 270=West)
+            10,               # rotation speed deg/s
+            1,                # direction: 1=CW, -1=CCW
+            0,                # 0=absolute heading
+            0, 0, 0
+        )
+
+
 
     def set_motor_relay(self,relay,state):
         """
@@ -119,24 +238,24 @@ class MavLinkHandler:
         self._connection.mav.statustext_send(mavutil.mavlink.MAV_SEVERITY_WARNING, bytes(msg,'utf-8'))
         logger.debug(msg)
 
-    def change_flight_mode(self,mode:int):
+    def change_flight_mode(self, mode: FlightMode):
         # ******* Change flight mode ********
-        # Change flight mode. 0-Stabilize, 4-Guided, 5-Loiter, 6-RTL, 9-Land
         # mode values: https://ardupilot.org/copter/docs/parameters.html#fltmode1
         # see also https://ardupilot.org/dev/docs/mavlink-get-set-flightmode.html &
+        mode = FlightMode(mode)
         self._connection.mav.command_long_send(self._connection.target_system, self._connection.target_component,
-                                                mavutil.mavlink.MAV_CMD_DO_SET_MODE, 0, 1, mode, 0, 0, 0, 0, 0)
+                                                mavutil.mavlink.MAV_CMD_DO_SET_MODE, 0, 1, int(mode), 0, 0, 0, 0, 0)
         msg = self._connection.recv_match(type='COMMAND_ACK',blocking=True)
         if msg is None:
-            error_msg = f"Timeout waiting for ACK to change mode to {mode}"
+            error_msg = f"Timeout waiting for ACK to change mode to {mode.name}"
             self.send_text(error_msg)
             raise MavLinkCommandError(error_msg)
         elif msg.result != 0:
-            error_msg = f"Unable to change to mode {mode}"
+            error_msg = f"Unable to change to mode {mode.name}"
             self.send_text(error_msg)
             raise MavLinkCommandError(error_msg)
         else:
-            self.send_text(f"Mode changed to {mode}")
+            self.send_text(f"Mode changed to {mode.name}")
 
     def arm(self):
         # ******* ARM ********
@@ -148,11 +267,48 @@ class MavLinkHandler:
             self.send_text(error_msg)
             raise MavLinkCommandError(error_msg)
         elif msg.result != 0:
-            error_msg = "Unable to ARM"
-            self.send_text(f"{error_msg}. Exiting !!!")
+            result = mavutil.mavlink.enums["MAV_RESULT"].get(msg.result)
+            result_name = result.name if result is not None else "unknown result"
+            error_msg = (
+                f"Unable to ARM: autopilot returned {result_name} ({msg.result}), "
+                f"detail={msg.result_param2}. Check the SITL console for the "
+                "PreArm message explaining which check failed."
+            )
+            self.send_text(error_msg)
             raise MavLinkCommandError(error_msg)
         else:
             self.send_text("ARMED !!!!")
+
+    def is_armed(self):
+        msg = self._get_message("HEARTBEAT")
+        while msg.type == mavutil.mavlink.MAV_TYPE_GCS:
+            msg = self._get_message("HEARTBEAT")
+        return bool(msg.base_mode & mavutil.mavlink.MAV_MODE_FLAG_SAFETY_ARMED)
+
+    def wait_for_arm_state(self, armed, timeout=10):
+        if timeout <= 0:
+            raise ValueError("timeout must be positive")
+
+        deadline = time.monotonic() + timeout
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+
+            msg = self._get_message("HEARTBEAT", timeout=remaining)
+            if msg is None:
+                break
+            if msg.type == mavutil.mavlink.MAV_TYPE_GCS:
+                continue
+
+            current_state = bool(
+                msg.base_mode & mavutil.mavlink.MAV_MODE_FLAG_SAFETY_ARMED
+            )
+            if current_state == armed:
+                return True
+
+        state = "armed" if armed else "disarmed"
+        raise TimeoutError(f"Timed out waiting for the vehicle to become {state}")
 
     def get_curr_mode(self):
         msg=self._get_message("HEARTBEAT")
@@ -160,9 +316,9 @@ class MavLinkHandler:
             msg=self._get_message("HEARTBEAT")
         return msg.custom_mode
         
-    def get_curr_height(self):
+    def get_curr_height(self, timeout=None):
         # msg = self._connection.recv_match(type='GLOBAL_POSITION_INT', blocking=True)
-        msg = self._get_message('GLOBAL_POSITION_INT')
+        msg = self._get_message('GLOBAL_POSITION_INT', timeout=timeout)
         if msg:
             if msg.get_type() == 'GLOBAL_POSITION_INT':
                 alt_meter = msg.relative_alt / 1000
@@ -170,6 +326,13 @@ class MavLinkHandler:
                 return alt_meter
             else:
                 self.send_text(f'didnt get the right message type')
+
+
+    def get_curr_gps_position(self, timeout=None):
+        msg = self._get_message("GLOBAL_POSITION_INT", timeout=timeout)
+        if msg is None:
+            return None
+        return msg.lat / 1e7, msg.lon / 1e7, msg.relative_alt / 1000
 
 
     def ensure_height(self, target_height, tolerance=0.5, timeout=30):
@@ -201,49 +364,73 @@ class MavLinkHandler:
         self.send_text(f"Timed out reaching height {target_height}m")
         return False
 
-    def takeoff(self,takeoff_alt_meters): 
-        # ******* TAKEOFF ******** 
-        self._connection.mav.command_long_send(self._connection.target_system, self._connection.target_component,
-                                                mavutil.mavlink.MAV_CMD_NAV_TAKEOFF, 0, 0, 0, 0, 0, 0, 0, takeoff_alt_meters)
-        msg = self._connection.recv_match(type='COMMAND_ACK',blocking=True)
-        if msg.result != 0:
-            self.send_text("Unable to Take off")
-        else:
-            self.send_text("Taking off...")
 
+    def fly_gps_pos(
+        self,
+        lat,
+        lon,
+        altitude_meters=10,
+        tolerance=0.5,
+        timeout=120,
+    ):
+        if not -90 <= lat <= 90 or not -180 <= lon <= 180:
+            raise ValueError("latitude and longitude are out of range")
+        if altitude_meters < 0 or tolerance < 0 or timeout <= 0:
+            raise ValueError(
+                "altitude and tolerance must be non-negative; timeout must be positive"
+            )
 
-    def fly_gps_pos(self,lat,lon):
         self._check_guided_mode()
-        # ******* Fly to lat long ********
-        # in mission planner in full prarameter list, update WPNAV_SPEED !! to make sure we don't fly too fast
-        # see https://www.youtube.com/watch?v=yyt4VjBRG_Y
-        # https://ardupilot.org/dev/docs/copter-commands-in-guided-mode.html
-        # https://mavlink.io/en/messages/common.html#SET_POSITION_TARGET_LOCAL_NED
-        self._connection.mav.send(mavutil.mavlink.MAVLink_set_position_target_global_int_message(10, self._connection.target_system,
-                                self._connection.target_component, mavutil.mavlink.MAV_FRAME_GLOBAL_RELATIVE_ALT, int(0b110111111000), int(lat * 10 ** 7), int(lon * 10 ** 7), 10, 0, 0, 0, 0, 0, 0, 1.57, 0.5))
-
         self.send_text("Flying to target...")
-        # we notice we get a few zero wp_dist - so wait until we get non zero wp_dist 
-        msg = self._connection.recv_match(type='NAV_CONTROLLER_OUTPUT', blocking=True)
-        wp_dist = msg.wp_dist
-        max_tries=0
-        while max_tries<20 and wp_dist==0 and self._check_guided_mode():
-            max_tries+=1
-            # msg = the_connection.recv_match(type='LOCAL_POSITION_NED', blocking=True)
-            msg = self._connection.recv_match(type='NAV_CONTROLLER_OUTPUT', blocking=True)
-            wp_dist = msg.wp_dist
-            # logger.debug(msg)
-            self.send_text("distance to target:"+str(msg.wp_dist))
+        deadline = time.monotonic() + timeout
 
-        # wait until we reach the wp (wp_dist=0)
-        while wp_dist>0 and self._check_guided_mode():
-            # msg = the_connection.recv_match(type='LOCAL_POSITION_NED', blocking=True)
-            msg = self._connection.recv_match(type='NAV_CONTROLLER_OUTPUT', blocking=True)
-            wp_dist = msg.wp_dist
-            # logger.debug(msg)
-            self.send_text("distance to target:"+str(msg.wp_dist))
+        while time.monotonic() < deadline:
+            self._connection.mav.send(
+                mavutil.mavlink.MAVLink_set_position_target_global_int_message(
+                    10,
+                    self._connection.target_system,
+                    self._connection.target_component,
+                    mavutil.mavlink.MAV_FRAME_GLOBAL_RELATIVE_ALT,
+                    int(0b110111111000),
+                    int(lat * 1e7),
+                    int(lon * 1e7),
+                    altitude_meters,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    1.57,
+                    0.5,
+                )
+            )
 
-        self.send_text("Target reached !")
+            position = self.get_curr_gps_position(
+                timeout=min(1.0, max(0, deadline - time.monotonic()))
+            )
+            if position is not None:
+                current_lat, current_lon, current_altitude = position
+                mean_latitude = math.radians((lat + current_lat) / 2)
+                north_meters = math.radians(lat - current_lat) * 6_371_000
+                east_meters = (
+                    math.radians(lon - current_lon)
+                    * 6_371_000
+                    * math.cos(mean_latitude)
+                )
+                horizontal_distance = math.hypot(north_meters, east_meters)
+                if (
+                    horizontal_distance <= tolerance
+                    and abs(current_altitude - altitude_meters) <= tolerance
+                ):
+                    self.send_text("Target reached !")
+                    return
+
+            self._check_guided_mode()
+
+        error_msg = f"Timed out flying to target ({lat}, {lon})"
+        self.send_text(error_msg)
+        raise MavLinkCommandError(error_msg)
 
 
     def fly_by_angles(self,roll_angle,pitch_angle,yaw_angle,duration,send_text=True):
@@ -270,29 +457,6 @@ class MavLinkHandler:
                                 self._connection.target_component, int(0b00000111), q, 0,0,0,0.5))
 
 
-
-    def land(self):
-        # ******* Land ********
-        self._connection.mav.command_long_send(self._connection.target_system, self._connection.target_component,
-                                                mavutil.mavlink.MAV_CMD_NAV_LAND , 0, 0, 0, 0, 0, 0, 0, 0)
-        msg = self._connection.recv_match(type='COMMAND_ACK',blocking=True)
-        if msg.result != 0:
-            self.send_text("Unable to land")
-        else:
-            self.send_text("Landing...")
-    
-    def lock_heading(self, heading_degrees):
-        self._connection.mav.command_long_send(
-            self._connection.target_system,
-            self._connection.target_component,
-            mavutil.mavlink.MAV_CMD_CONDITION_YAW,
-            0,
-            heading_degrees,  # target angle (0=North, 90=East, 180=South, 270=West)
-            10,               # rotation speed deg/s
-            1,                # direction: 1=CW, -1=CCW
-            0,                # 0=absolute heading
-            0, 0, 0
-        )
 
     def send_ned_velocity(self,velocity_x, velocity_y, velocity_z, duration):
         """
