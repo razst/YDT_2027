@@ -7,14 +7,14 @@ python3 run_sim_with_balls.py
 sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON --console --custom-location=32.143270,34.914392,0,0
 
 # in a third terminal, take off and fly to the specified GPS coordinates
-python3 ../src/fly_to_gps_coordinates.py
+python3 ../gazebo/fly_to_gps_coordinates.py
 
 # in a third terminal, run the SITL-only pickup-and-RTL mission
-python3 ../src/collect_random_red_ball.py
+python3 ../gazebo/collect_random_red_ball.py
 
 # or run the fixed pickup-ball mission: fly to the stationary target, land centered
 # over it, animate it into the catcher, remove it, and take off
-python3 ../src/collect_ball.py
+python3 ../gazebo/collect_ball.py
 
 
 # in another terminal, show the downward camera feed with OpenCV (from gazebo/; press q to quit)
