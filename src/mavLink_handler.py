@@ -1,3 +1,4 @@
+import threading
 from enum import IntEnum
 
 from pymavlink import mavutil
@@ -367,12 +368,13 @@ class MavLinkHandler:
 
     def fly_gps_pos(
         self,
-        lat,
-        lon,
-        altitude_meters=10,
-        tolerance=0.5,
-        timeout=120,
-    ):
+        lat: float,
+        lon: float,
+        altitude_meters: float = 10.0,
+        tolerance: float = 0.5,
+        timeout: float = 120,
+        stop_event: threading.Event | None = None,
+    ) -> bool | None:
         if not -90 <= lat <= 90 or not -180 <= lon <= 180:
             raise ValueError("latitude and longitude are out of range")
         if altitude_meters < 0 or tolerance < 0 or timeout <= 0:
@@ -385,6 +387,9 @@ class MavLinkHandler:
         deadline = time.monotonic() + timeout
 
         while time.monotonic() < deadline:
+            if stop_event is not None and stop_event.is_set():
+                return False
+
             self._connection.mav.send(
                 mavutil.mavlink.MAVLink_set_position_target_global_int_message(
                     10,
@@ -407,8 +412,35 @@ class MavLinkHandler:
             )
 
             position = self.get_curr_gps_position(
-                timeout=min(1.0, max(0, deadline - time.monotonic()))
+                timeout=min(
+                    0.2 if stop_event is not None else 1.0,
+                    max(0, deadline - time.monotonic()),
+                )
             )
+            if stop_event is not None and stop_event.is_set():
+                if position is not None:
+                    self._connection.mav.send(
+                        mavutil.mavlink.MAVLink_set_position_target_global_int_message(
+                            10,
+                            self._connection.target_system,
+                            self._connection.target_component,
+                            mavutil.mavlink.MAV_FRAME_GLOBAL_RELATIVE_ALT,
+                            int(0b110111111000),
+                            int(position[0] * 1e7),
+                            int(position[1] * 1e7),
+                            position[2],
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            1.57,
+                            0.5,
+                        )
+                    )
+                return False
+
             if position is not None:
                 current_lat, current_lon, current_altitude = position
                 mean_latitude = math.radians((lat + current_lat) / 2)

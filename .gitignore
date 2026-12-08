@@ -27,3 +27,6 @@ logs/00000001.BIN
 logs/00000002.BIN
 logs/LASTLOG.TXT
 terrain/S36E149.DAT
+src/mavLink_handler.py
+src/__pycache__/mavLink_handler.cpython-312.pyc
+src/__pycache__/mavLink_handler.cpython-312.pyc
