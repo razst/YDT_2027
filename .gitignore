@@ -1,5 +1,6 @@
 *.log
 *.pyc
+*.avi
 droneV2.log
 gazebo/eeprom.bin
 gazebo/mav.parm
