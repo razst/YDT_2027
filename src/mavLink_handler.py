@@ -494,7 +494,7 @@ class MavLinkHandler:
         """
         Move vehicle in direction based on specified velocity vectors.
         NED frame: +x is North (forward), +y is East (right), +z is Down (down).
-        DURATION IN 1/100 SEC, SO 100 = 1 SECOND
+        DURATION IN milliseconds,  SO 1000 = 1 SECOND
         """
         
         if velocity_z <0 and self.get_curr_height()> MAX_ALLOWED_ALT:
@@ -519,9 +519,10 @@ class MavLinkHandler:
             0, 0, 0,             # acceleration (not used)
             current_yaw, 0       # hold current heading, yaw_rate=0
         )
-        for _ in range(duration):
+        for _ in range(duration//10):  # Send the command every 0.01 seconds for the specified duration
             self._connection.mav.send(msg)
             time.sleep(0.01)
+        # reset movment to 0,0,0 to stop the drone after the duration
         msg = self._connection.mav.set_position_target_local_ned_encode(
             0,  # time_boot_ms
             self._connection.target_system,

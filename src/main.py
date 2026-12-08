@@ -10,7 +10,7 @@ from record_video import *
 
 if __name__ == "__main__":
 
-   logger.info("Starting autonumi script 2026...")
+   logger.info("Starting autonumi script 2027...")
    # Connect the FC
    try:
       mavLink:MavLinkHandler = MavLinkHandler(MAV_COM,MAV_MSG_FREQ) 
@@ -25,7 +25,7 @@ if __name__ == "__main__":
    mavLink.arm()  # Attempt to arm the drone
    mavLink.takeoff(3,True,0.1)  # Attempt to take off to an altitude of 3 meters
    logger.info("Takeoff completed.")
-   mavLink.send_ned_velocity(2, 0, 0, 200)  # Move downwards for 5 seconds
+   mavLink.send_ned_velocity(2, 0, 0, 2000)  # Move forward for 2 seconds
    mavLink.land(True)  # Attempt to land the drone
    #logger.info("Landing completed.")
    
