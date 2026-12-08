@@ -1,48 +1,42 @@
+"""
+Ball detection by a fixed HSV range (tolerates shiny / reflective balls).
+
+The HSV ranges are loaded from calibrated_hsv.json, created by calibrate_color.py.
+If the file is missing, a default orange range is used.
+
+Usage:
+  - q : quit
+"""
+
+import json
+import os
 import time
 import cv2
 import numpy as np
 
-MIN_RADIUS = 10         
-MIN_FILL = 0.70         
-MIN_SOLIDITY = 0.60     
+CALIB_FILE = "calibrated_hsv.json"
+DEFAULT_RANGES = [((5, 100, 60), (20, 255, 255))]  # orange
+
+MIN_RADIUS = 10          # ignore blobs smaller than this (pixels)
+MIN_FILL = 0.70          # hull area / enclosing-circle area (1.0 = perfect circle)
+MIN_SOLIDITY = 0.60      # blob area / hull area (rejects stringy shapes)
 MAX_BALLS = 10
-HOLD_FRAMES = 8         
+HOLD_FRAMES = 8          # keep a lost ball this many frames (covers flicker)
 
-SPEC_V_MIN = 230        
-SPEC_S_MAX = 70         
-SPEC_MAX_AREA = 2500    
-
-state = {"ranges": [((5, 100, 60), (20, 255, 255))], "click": None}
-LOG_FILE = "calibrated_hsv.txt"
+SPEC_V_MIN = 230
+SPEC_S_MAX = 70
+SPEC_MAX_AREA = 2500
 
 
-def on_mouse(event, x, y, flags, param):
-    if event == cv2.EVENT_LBUTTONDOWN:
-        state["click"] = (x, y)
-
-
-def make_ranges(h, s, v, hue_tol=12):
-    """Build HSV ranges around a sampled color, wide on S and V for reflections."""
-    h, s, v = int(h), int(s), int(v)
-    s_lo = max(25, s - 100)
-    v_lo = max(30, v - 120)
-    lo, hi = h - hue_tol, h + hue_tol
-    if lo < 0:  # hue wraps (reds)
-        return [((0, s_lo, v_lo), (hi, 255, 255)), ((180 + lo, s_lo, v_lo), (179, 255, 255))]
-    if hi > 179:
-        return [((lo, s_lo, v_lo), (179, 255, 255)), ((0, s_lo, v_lo), (hi - 180, 255, 255))]
-    return [((lo, s_lo, v_lo), (hi, 255, 255))]
-
-
-def save_calibration_to_file(h, s, v, ranges):
-    """HSV"""
-    timestamp = time.strftime("%Y-%m-%d %H:%M:%S")
-    try:
-        with open(LOG_FILE, "a", encoding="utf-8") as f:
-            f.write(f"[{timestamp}] HSV: H={int(h)}, S={int(s)}, V={int(v)} | Ranges: {ranges}\n")
-        print(f"Saved calibration to {LOG_FILE}")
-    except Exception as e:
-        print(f"Error saving to file: {e}")
+def load_ranges():
+    if not os.path.exists(CALIB_FILE):
+        print(f"{CALIB_FILE} not found - using default orange range")
+        return DEFAULT_RANGES
+    with open(CALIB_FILE, encoding="utf-8") as f:
+        data = json.load(f)
+    ranges = [(tuple(lo), tuple(hi)) for lo, hi in data["ranges"]]
+    print(f"Loaded HSV {data['hsv']} from {CALIB_FILE}")
+    return ranges
 
 
 def remove_specular(frame):
@@ -57,8 +51,7 @@ def remove_specular(frame):
             small[labels == i] = 255
 
     small = cv2.dilate(small, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)), iterations=2)
-    clean = cv2.inpaint(frame, small, 5, cv2.INPAINT_TELEA)
-    return clean, small
+    return cv2.inpaint(frame, small, 5, cv2.INPAINT_TELEA)
 
 
 def candidates_from_mask(mask):
@@ -91,20 +84,10 @@ def detect_by_color(clean, ranges):
 
     mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN,
                             cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+    # large close fills the holes left by reflections
     mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE,
                             cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
     return candidates_from_mask(mask), mask
-
-
-def detect_by_hough(clean):
-    gray = cv2.cvtColor(clean, cv2.COLOR_BGR2GRAY)
-    gray = cv2.medianBlur(gray, 7)
-    circles = cv2.HoughCircles(gray, cv2.HOUGH_GRADIENT, dp=1.2, minDist=60,
-                             param1=100, param2=35,
-                             minRadius=MIN_RADIUS, maxRadius=0)
-    if circles is None:
-        return []
-    return [tuple(int(v) for v in np.round(c)) for c in circles[0][:MAX_BALLS]]
 
 
 def update_tracks(tracks, detections):
@@ -118,12 +101,11 @@ def update_tracks(tracks, detections):
 
 
 def main():
-    cap = cv2.VideoCapture(0)
+    ranges = load_ranges()
+
+    cap = cv2.VideoCapture(0)  # change index if you have multiple cameras
     if not cap.isOpened():
         raise RuntimeError("Could not open camera")
-
-    cv2.namedWindow("Color Ball Detector")
-    cv2.setMouseCallback("Color Ball Detector", on_mouse)
 
     tracks = []
     fps = 0.0
@@ -140,47 +122,26 @@ def main():
         prev_time = now
         fps = inst_fps if fps == 0.0 else 0.9 * fps + 0.1 * inst_fps
 
-        clean, _ = remove_specular(frame)
-
-        if state["click"]:
-            cx, cy = state["click"]
-            state["click"] = None
-            hsv_clean = cv2.cvtColor(clean, cv2.COLOR_BGR2HSV)
-            patch = hsv_clean[max(0, cy - 5):cy + 6, max(0, cx - 5):cx + 6].reshape(-1, 3)
-            h, s, v = np.median(patch, axis=0)
-            state["ranges"] = make_ranges(h, s, v)
-            print(f"Calibrated to HSV ~ ({int(h)}, {int(s)}, {int(v)})")
-            save_calibration_to_file(h, s, v, state["ranges"])
-
-        detections, mask = detect_by_color(clean, state["ranges"])
+        clean = remove_specular(frame)
+        detections, mask = detect_by_color(clean, ranges)
         tracks = update_tracks(tracks, detections)
 
         for x, y, r, age in tracks:
-            color = (0, 255, 0) if age == 0 else (0, 220, 255)
+            color = (0, 255, 0) if age == 0 else (0, 220, 255)  # yellow = held through flicker
             cv2.circle(frame, (x, y), r, color, 2)
             cv2.circle(frame, (x, y), 3, (0, 0, 255), -1)
             cv2.putText(frame, f"({x},{y}) r={r}", (x - r, y - r - 8),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 1)
 
-        cv2.putText(frame, f"Balls: {len(tracks)} | Click ball to calibrate",
-                    (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
+        cv2.putText(frame, f"balls: {len(tracks)} | q = quit", (10, 25),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
         cv2.putText(frame, f"FPS: {fps:.1f}", (10, 50),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
 
-        h_img = frame.shape[0]
-        cv2.circle(frame, (18, h_img - 40), 7, (0, 255, 0), 2)
-        cv2.putText(frame, "detected this frame", (32, h_img - 35),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 1)
-        cv2.circle(frame, (18, h_img - 15), 7, (0, 220, 255), 2)
-        cv2.putText(frame, "held (lost briefly, e.g. reflection flicker)", (32, h_img - 10),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 220, 255), 1)
+        cv2.imshow("Ball Detector", frame)
+        cv2.imshow("Mask", mask)
 
-        cv2.imshow("Color Ball Detector", frame)
-        if mask is not None:
-            cv2.imshow("Mask", mask)
-
-        key = cv2.waitKey(1) & 0xFF
-        if key == ord("q"):
+        if cv2.waitKey(1) & 0xFF == ord("q"):
             break
 
     cap.release()
