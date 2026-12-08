@@ -23,7 +23,7 @@ MAX_ALLOWED_ALT = 8  # Maximum allowed altitude in meters to prevent flyaways
 LOGGING_LEVEL = logging.DEBUG  # You can set to INFO, WARNING, ERROR etc.
 IS_HEADLESS = False
 # Camera params
-CAMERA_IDX=0
+CAMERA_IDX=0 #-1 means use gazebo's camera, 0 means use the first camera device, 1 means use the second camera device, etc.
 
 #video out params
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))

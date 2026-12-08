@@ -1,11 +1,13 @@
 from logger_handler import logger
 from mavLink_handler import *
 from constants import *
-from camera_handler import *
-from collections import deque # FIX 1: Import deque instead of queue
+from collections import deque
 import time
 from record_video import *
-
+if CAMERA_IDX == -1:
+    from camera_handler_gazebo import *
+else:
+    from camera_handler import *
 
 if __name__ == "__main__":
 
@@ -18,6 +20,9 @@ if __name__ == "__main__":
       logger.error(f"Error: {e}")
       quit()
    logger.info("Connected to FC, about to ARM...")
+   cam_buffer = deque(maxlen=1)
+   camera = Camera(cam_buffer, True)
+   recorder = RecordVideo(cam_buffer,True) 
 
    # wait 4 GUIDED mode
    mavLink.wait_until_guided()
