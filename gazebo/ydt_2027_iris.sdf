@@ -584,12 +584,12 @@
           <camera>
             <!-- Default scene visuals use other bits; this excludes the axes' bit 2. -->
             <visibility_mask>1</visibility_mask>
-            <horizontal_fov>1.047</horizontal_fov>
-            <vertical_fov>0.785</vertical_fov>
+            <horizontal_fov>1.5708</horizontal_fov>
+            <vertical_fov>0.9273</vertical_fov>
             <focal_frame>1</focal_frame>
             <image>
-              <width>640</width>
-              <height>480</height>
+              <width>1920</width>
+              <height>1080</height>
             </image>
             <clip>
               <near>0.1</near>

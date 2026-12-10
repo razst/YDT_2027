@@ -27,7 +27,7 @@ if __name__ == "__main__":
    # wait 4 GUIDED mode
    mavLink.wait_until_guided()
    mavLink.arm()  # Attempt to arm the drone
-   mavLink.takeoff(3,True,0.1)  # Attempt to take off to an altitude of 3 meters
+   mavLink.takeoff(8,True,0.1,timeout=120)  # Attempt to take off to an altitude of 3 meters
    logger.info("Takeoff completed.")
    mavLink.send_ned_velocity(2, 0, 0, 2000)  # Move forward for 2 seconds
    mavLink.land(True)  # Attempt to land the drone

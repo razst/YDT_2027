@@ -5,13 +5,13 @@ import subprocess
 import time
 from pathlib import Path
 
-from gz.msgs10.boolean_pb2 import Boolean
-from gz.msgs10.entity_factory_pb2 import EntityFactory
-from gz.transport13 import Node
+# from gz.msgs10.boolean_pb2 import Boolean
+# from gz.msgs10.entity_factory_pb2 import EntityFactory
+# from gz.transport13 import Node
 
-# from gz.msgs.boolean_pb2 import Boolean
-# from gz.msgs.entity_factory_pb2 import EntityFactory
-# from gz.transport import Node
+from gz.msgs.boolean_pb2 import Boolean
+from gz.msgs.entity_factory_pb2 import EntityFactory
+from gz.transport import Node
 
 
 WORLD_NAME = "triangular_field_world"
