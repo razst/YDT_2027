@@ -4,6 +4,12 @@ from constants import *
 from collections import deque
 import time
 from record_video import *
+from scan_handler import TriangleScan, POINT_A, POINT_B, POINT_C
+
+
+
+
+
 if CAMERA_IDX == -1:
     from camera_handler_gazebo import *
 else:
@@ -20,6 +26,28 @@ if __name__ == "__main__":
       logger.error(f"Error: {e}")
       quit()
    logger.info("Connected to FC, about to ARM...")
+
+   mavLink.fly_gps_pos(POINT_B[0], POINT_B[1], 3, 0.2, 200) # point B
+   # scanner = TriangleScan(
+   #    mavLink,
+   #    POINT_A,
+   #    POINT_B,
+   #    POINT_C,
+   #    altitude_meters=3.0,
+   #    line_spacing_meters=2.0,
+   # )
+
+   # print("Starting triangle field scan...")
+   # scanner.execute()
+   # print("Scan completed, waiting 2 seconds before landing...")
+   time.sleep(2000)
+   quit()
+
+
+
+
+
+
    cam_buffer = deque(maxlen=1)
    camera = Camera(cam_buffer, True)
    recorder = RecordVideo(cam_buffer,True) 
