@@ -18,9 +18,9 @@ TARGET_LATITUDE = 32.143586
 TARGET_LONGITUDE = 34.914777
 WORLD_ORIGIN_LATITUDE = 32.143270
 WORLD_ORIGIN_LONGITUDE = 34.914392
-WORLD_HEADING_DEGREES = 26.6
-DRONE_START_WORLD_X_METERS = 101.8
-DRONE_START_WORLD_Y_METERS = 3.2
+WORLD_HEADING_DEGREES = 0.0
+DRONE_START_WORLD_X_METERS = 91.044026
+DRONE_START_WORLD_Y_METERS = 46.368284
 MAX_START_POSITION_ERROR_METERS = 25.0
 MAX_TARGET_DISTANCE_METERS = 100.0
 FLIGHT_ALTITUDE_METERS = 2.0
@@ -179,9 +179,13 @@ class GazeboRedBallCamera:
 
 
 def world_xy_to_sitl_gps(x_meters: float, y_meters: float) -> tuple[float, float]:
-    latitude = WORLD_ORIGIN_LATITUDE + math.degrees(y_meters / 6_371_000)
+    heading = math.radians(WORLD_HEADING_DEGREES)
+    east_meters = x_meters * math.cos(heading) - y_meters * math.sin(heading)
+    north_meters = x_meters * math.sin(heading) + y_meters * math.cos(heading)
+    latitude = WORLD_ORIGIN_LATITUDE + math.degrees(north_meters / 6_371_000)
     longitude = WORLD_ORIGIN_LONGITUDE + math.degrees(
-        x_meters / (6_371_000 * math.cos(math.radians(WORLD_ORIGIN_LATITUDE)))
+        east_meters
+        / (6_371_000 * math.cos(math.radians(WORLD_ORIGIN_LATITUDE)))
     )
     return latitude, longitude
 
@@ -200,13 +204,7 @@ def gps_to_world_xy(latitude: float, longitude: float) -> tuple[float, float]:
 
 
 def sitl_gps_to_world_xy(latitude: float, longitude: float) -> tuple[float, float]:
-    east_meters = (
-        math.radians(longitude - WORLD_ORIGIN_LONGITUDE)
-        * 6_371_000
-        * math.cos(math.radians(WORLD_ORIGIN_LATITUDE))
-    )
-    north_meters = math.radians(latitude - WORLD_ORIGIN_LATITUDE) * 6_371_000
-    return east_meters, north_meters
+    return gps_to_world_xy(latitude, longitude)
 
 
 def ball_offset_from_camera(

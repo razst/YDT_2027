@@ -1,21 +1,17 @@
+# The Gazebo/SITL world uses origin GPS 32.143270, 34.914392 with world +X east and +Y north.
+# Field boundary is A-C-D-E-B; scan and random balls are restricted to the
+# left side of the first white divider. F is the takeoff/landing point.
+
+# Terminal 1: start the field_scan_world and spawn balls within its mapped boundary.
 cd /home/ydt/dev/GitHub/YDT_2027/gazebo
-# run the triangular-field world and spawn balls inside its left green triangle
-# run from the gazebo/ directory
 python3 run_sim_with_balls.py
 
-# run ardupilot SITL with gazebo plugin
+# Terminal 2: start ArduPilot SITL at the same GPS origin.
 sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON --console --custom-location=32.143270,34.914392,0,0
 
-# in a third terminal, take off and fly to the specified GPS coordinates
-python3 ../gazebo/fly_to_gps_coordinates.py
+# Terminal 3: from the repository root, scan from F, sweep B-to-C, then return and land at F.
+cd /home/ydt/dev/GitHub/YDT_2027
+python3 src/main.py
 
-# in a third terminal, run the SITL-only pickup-and-RTL mission
-python3 ../gazebo/collect_random_red_ball.py
-
-# or run the fixed pickup-ball mission: fly to the stationary target, land centered
-# over it, animate it into the catcher, remove it, and take off
-python3 ../gazebo/collect_ball.py
-
-
-# in another terminal, show the downward camera feed with OpenCV (from gazebo/; press q to quit)
-python3 ../test/show_iris_camera.py
+# Optional: view the downward camera stream (press q to quit).
+python3 test/show_iris_camera.py

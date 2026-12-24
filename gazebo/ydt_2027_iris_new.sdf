@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <sdf version="1.9">
-  <world name="triangular_field_world">
+  <world name="field_scan_world">
     <physics name="1ms" type="ignore">
       <max_step_size>0.001</max_step_size>
       <real_time_factor>1.0</real_time_factor>
@@ -37,7 +37,7 @@
       <latitude_deg>32.143270</latitude_deg>
       <longitude_deg>34.914392</longitude_deg>
       <elevation>0</elevation>
-      <heading_deg>26.6</heading_deg>
+      <heading_deg>0</heading_deg>
       <surface_model>EARTH_WGS84</surface_model>
     </spherical_coordinates>
 
@@ -55,13 +55,9 @@
       <direction>-0.5 0.1 -0.9</direction>
     </light>
 
-    <!-- ========== TRIANGULAR GRASS FIELD (133m, 90m, 164m) ========== -->
-    <!-- Vertices in XY plane:
-         A = (0.0, 0.0)
-         B = (164.0, 0.0)         -> AB = 164 m
-         C = (111.235, 72.909)    -> AC = 133 m, BC = 90 m
-    -->
-    <model name="triangular_grass_field">
+    <!-- GPS-mapped field boundary A-C-D-E-B in the world East/North frame. -->
+    <model name="mapped_field">
+      <pose>0 0 0 0 0 0.464</pose>
       <static>true</static>
       <link name="link">
         <collision name="collision">
@@ -117,6 +113,7 @@
 
     <!-- ========== FIELD MARKINGS & ZONES ========== -->
     <model name="field_markings">
+      <pose>0 0 0 0 0 0.464</pose>
       <static>true</static>
       <link name="link">
                 
@@ -139,9 +136,9 @@
             <diffuse>0.95 0.95 0.95 1</diffuse>
           </material>
         </visual>
-        <!-- Takeoff & Landing Zone (blue rectangle inside middle strip: x = 89..118m) -->
+        <!-- Takeoff & Landing Zone; F is at its field-side edge. -->
         <visual name="takeoff_landing_zone">
-          <pose>101.8 3.2 0.015 0 0 0</pose>
+          <pose>102.169 2.945 0.015 0 0 0</pose>
           <geometry><box><size>24.0 4.5 0.02</size></box></geometry>
           <material>
             <ambient>0.1 0.3 0.9 0.8</ambient>
@@ -151,7 +148,7 @@
 
         <!-- Pilot Zone (red rectangle just outside bottom edge below blue zone) -->
         <visual name="pilot_zone">
-          <pose>101.8 -3.0 0.015 0 0 0</pose>
+          <pose>102.169 -3.0 0.015 0 0 0</pose>
           <geometry><box><size>24.0 4.0 0.02</size></box></geometry>
           <material>
             <ambient>0.85 0.1 0.1 0.8</ambient>
@@ -171,10 +168,10 @@
       </link>
     </model>
 
-    <!-- ========== SCATTERED BALLS IN LEFT TRIANGLE REGION ========== -->
+    <!-- ========== SCATTERED BALLS IN THE MAPPED FIELD ========== -->
     <!-- Common ball properties: radius = 0.035 m, mass = 0.10 kg, I = 4.9e-5 -->
     <model name="ball_red_1">
-      <pose>25.0 8.0 0.035 0 0 0</pose>
+      <pose>18.772 18.347 0.035 0 0 0</pose>
       <link name="link">
         <inertial><mass>0.10</mass><inertia><ixx>4.9e-5</ixx><iyy>4.9e-5</iyy><izz>4.9e-5</izz></inertia></inertial>
         <collision name="collision"><geometry><sphere><radius>0.035</radius></sphere></geometry></collision>
@@ -182,7 +179,7 @@
       </link>
     </model>
     <model name="ball_yellow_1">
-      <pose>34.0 12.0 0.035 0 0 0</pose>
+      <pose>25.028 25.954 0.035 0 0 0</pose>
       <link name="link">
         <inertial><mass>0.10</mass><inertia><ixx>4.9e-5</ixx><iyy>4.9e-5</iyy><izz>4.9e-5</izz></inertia></inertial>
         <collision name="collision"><geometry><sphere><radius>0.035</radius></sphere></geometry></collision>
@@ -190,7 +187,7 @@
       </link>
     </model>
     <model name="ball_blue_1">
-      <pose>42.0 7.0 0.035 0 0 0</pose>
+      <pose>34.420 25.065 0.035 0 0 0</pose>
       <link name="link">
         <inertial><mass>0.10</mass><inertia><ixx>4.9e-5</ixx><iyy>4.9e-5</iyy><izz>4.9e-5</izz></inertia></inertial>
         <collision name="collision"><geometry><sphere><radius>0.035</radius></sphere></geometry></collision>
@@ -198,7 +195,7 @@
       </link>
     </model>
     <model name="ball_red_2">
-      <pose>52.0 16.0 0.035 0 0 0</pose>
+      <pose>39.332 37.590 0.035 0 0 0</pose>
       <link name="link">
         <inertial><mass>0.10</mass><inertia><ixx>4.9e-5</ixx><iyy>4.9e-5</iyy><izz>4.9e-5</izz></inertia></inertial>
         <collision name="collision"><geometry><sphere><radius>0.035</radius></sphere></geometry></collision>
@@ -206,7 +203,7 @@
       </link>
     </model>
     <model name="ball_yellow_2">
-      <pose>60.0 10.0 0.035 0 0 0</pose>
+      <pose>49.172 35.807 0.035 0 0 0</pose>
       <link name="link">
         <inertial><mass>0.10</mass><inertia><ixx>4.9e-5</ixx><iyy>4.9e-5</iyy><izz>4.9e-5</izz></inertia></inertial>
         <collision name="collision"><geometry><sphere><radius>0.035</radius></sphere></geometry></collision>
@@ -214,7 +211,7 @@
       </link>
     </model>
     <model name="ball_blue_2">
-      <pose>48.0 22.0 0.035 0 0 0</pose>
+      <pose>33.069 41.164 0.035 0 0 0</pose>
       <link name="link">
         <inertial><mass>0.10</mass><inertia><ixx>4.9e-5</ixx><iyy>4.9e-5</iyy><izz>4.9e-5</izz></inertia></inertial>
         <collision name="collision"><geometry><sphere><radius>0.035</radius></sphere></geometry></collision>
@@ -257,11 +254,11 @@
     <!-- ========== VEHICLE, CATCHER & DOWNWARD CAMERA ========== -->
     <include>
       <uri>model://iris_with_ardupilot</uri>
-      <pose degrees="true">101.8 3.2 0.195 0 0 90</pose>
+      <pose degrees="true">91.044 46.368 0.195 0 0 90</pose>
     </include>
 
     <model name="iris_catcher">
-      <pose degrees="true">101.8 3.2 0.195 0 0 90</pose>
+      <pose degrees="true">91.044 46.368 0.195 0 0 90</pose>
       <link name="link">
         <inertial>
           <mass>0.15</mass>
@@ -326,7 +323,7 @@
     </joint>
 
     <model name="downward_camera">
-      <pose>101.8 3.2 0.195 0 0 1.5708</pose>
+      <pose>91.044 46.368 0.195 0 0 1.5708</pose>
       <link name="link">
         <inertial>
           <mass>0.01</mass>
@@ -363,7 +360,7 @@
 
     <gui fullscreen="0">
       <camera name="user_camera">
-        <pose>45 22 110 0 1.5708 0</pose>
+        <pose>61.5 68.5 110 0 1.5708 0</pose>
       </camera>
     </gui>
   </world>

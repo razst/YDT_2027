@@ -14,7 +14,7 @@ from gz.msgs.entity_factory_pb2 import EntityFactory
 from gz.transport import Node
 
 
-WORLD_NAME = "triangular_field_world"
+WORLD_NAME = "field_scan_world"
 CREATE_SERVICE = f"/world/{WORLD_NAME}/create"
 WORLD_SDF = Path(__file__).with_name("ydt_2027_iris_new.sdf")
 
@@ -25,15 +25,21 @@ BALL_RADIUS = 0.035
 BALL_MASS_KG = 0.10
 BALL_INERTIA_KG_M2 = 4.9e-5
 MIN_SPACING = 0.4
-LEFT_TRIANGLE_VERTICES = ((0.0, 0.0), (90.0, 0.0), (90.0, 58.991))
-TRIANGLE_EDGE_MARGIN_METERS = 1.0
+FIELD_VERTICES = (
+    (1.412, 0.890),
+    (76.733, 38.251),
+    (80.489, 40.268),
+    (55.971, 89.229),
+    (54.890, 87.622),
+)
+FIELD_EDGE_MARGIN_METERS = 1.0
 EXISTING_BALL_POSITIONS = [
-    (25.0, 8.0),
-    (34.0, 12.0),
-    (42.0, 7.0),
-    (52.0, 16.0),
-    (60.0, 10.0),
-    (48.0, 22.0),
+    (18.772, 18.347),
+    (25.028, 25.954),
+    (34.420, 25.065),
+    (39.332, 37.590),
+    (49.172, 35.807),
+    (33.069, 41.164),
 ]
 BALL_COLORS = {
     "red": (0.95, 0.15, 0.15),
@@ -45,31 +51,22 @@ BALL_COLORS = {
 def random_positions(count: int) -> list[tuple[float, float]]:
     positions = EXISTING_BALL_POSITIONS.copy()
     generated_positions: list[tuple[float, float]] = []
+    min_x = min(point[0] for point in FIELD_VERTICES)
+    max_x = max(point[0] for point in FIELD_VERTICES)
+    min_y = min(point[1] for point in FIELD_VERTICES)
+    max_y = max(point[1] for point in FIELD_VERTICES)
 
     for _ in range(count):
         for _ in range(10_000):
-            first, second, third = LEFT_TRIANGLE_VERTICES
-            weight_a = random.random()
-            weight_b = random.random()
-            if weight_a + weight_b > 1:
-                weight_a = 1 - weight_a
-                weight_b = 1 - weight_b
-            position = (
-                first[0]
-                + weight_a * (second[0] - first[0])
-                + weight_b * (third[0] - first[0]),
-                first[1]
-                + weight_a * (second[1] - first[1])
-                + weight_b * (third[1] - first[1]),
-            )
+            position = (random.uniform(min_x, max_x), random.uniform(min_y, max_y))
             inside_with_margin = all(
                 (end[0] - start[0]) * (position[1] - start[1])
                 - (end[1] - start[1]) * (position[0] - start[0])
-                >= TRIANGLE_EDGE_MARGIN_METERS
+                >= FIELD_EDGE_MARGIN_METERS
                 * ((end[0] - start[0]) ** 2 + (end[1] - start[1]) ** 2) ** 0.5
                 for start, end in zip(
-                    LEFT_TRIANGLE_VERTICES,
-                    LEFT_TRIANGLE_VERTICES[1:] + LEFT_TRIANGLE_VERTICES[:1],
+                    FIELD_VERTICES,
+                    FIELD_VERTICES[1:] + FIELD_VERTICES[:1],
                 )
             )
             if inside_with_margin and all(
@@ -82,8 +79,7 @@ def random_positions(count: int) -> list[tuple[float, float]]:
                 break
         else:
             raise RuntimeError(
-                "Could not find enough non-overlapping positions inside the "
-                "triangular field"
+                "Could not find enough non-overlapping positions inside the field"
             )
 
     return generated_positions
@@ -143,7 +139,10 @@ def spawn_balls(node: Node) -> None:
     ball_colors = [random.choice(colors) for _ in range(count)]
     ball_colors[0] = ("red", BALL_COLORS["red"])
     run_id = f"{random.getrandbits(32):08x}"
-    print(f"Spawning {count} balls inside the left green triangle.", flush=True)
+    print(
+        f"Spawning {count} balls inside the field left of the first divider.",
+        flush=True,
+    )
 
     for index, (position, (color_name, color)) in enumerate(
         zip(positions, ball_colors), start=1
